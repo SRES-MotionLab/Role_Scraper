@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teaching Jobs Near Me</title>
+  <meta name="description" content="Search teaching and school jobs within a set number of miles of a UK postcode.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Teaching jobs near me</h1>
+      <p class="lede">School jobs from Teaching Vacancies, local school websites and other job boards — filtered by distance from your postcode.</p>
+      <form id="search" class="searchbar" autocomplete="off">
+        <label class="field pc">
+          <span>Postcode</span>
+          <input id="postcode" name="postcode" placeholder="e.g. M20 2RN" required>
+        </label>
+        <label class="field miles">
+          <span>Within <output id="milesOut">10</output> miles</span>
+          <input id="miles" name="miles" type="range" min="1" max="60" step="1" value="10">
+        </label>
+        <label class="field kw">
+          <span>Keywords <small>(optional)</small></span>
+          <input id="keywords" name="keywords" placeholder="e.g. maths, SEN, Year 6">
+        </label>
+        <button type="submit" class="primary">Search</button>
+        <button type="button" id="locate" class="ghost" title="Use my current location">📍 Use my location</button>
+      </form>
+      <p id="searchMsg" class="msg" role="status"></p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <aside id="filters" class="filters" aria-label="Filters">
+      <div class="filters-head">
+        <h2>Filters</h2>
+        <button type="button" id="clearFilters" class="link">Clear all</button>
+      </div>
+
+      <details open><summary>Role type</summary><div class="opts" data-filter="role"></div></details>
+      <details open><summary>Phase</summary><div class="opts" data-filter="phases"></div></details>
+
+      <details open>
+        <summary>Year group</summary>
+        <div class="years" id="yearChips"></div>
+        <div class="ks-shortcuts" id="ksChips"></div>
+        <label class="check small"><input type="checkbox" id="inferYears" checked>
+          Include adverts that don't name a year group if the school teaches it</label>
+      </details>
+
+      <details open>
+        <summary>Qualifications</summary>
+        <div class="opts radio" data-radio="qts">
+          <label class="check"><input type="radio" name="qts" value="" checked> Any</label>
+          <label class="check"><input type="radio" name="qts" value="required"> QTS required</label>
+          <label class="check"><input type="radio" name="qts" value="not_required"> No QTS needed</label>
+          <label class="check"><input type="radio" name="qts" value="ect"> Suitable for ECTs</label>
+          <label class="check"><input type="radio" name="qts" value="trainee"> Trainee / unqualified routes</label>
+        </div>
+        <p class="hint">Where an advert doesn't mention QTS, teaching roles are assumed to need it.</p>
+      </details>
+
+      <details><summary>Subject</summary><div class="opts scroll" data-filter="subjects"></div></details>
+      <details><summary>Working pattern</summary><div class="opts" data-filter="pattern"></div></details>
+      <details><summary>Contract</summary><div class="opts" data-filter="contract"></div></details>
+
+      <details>
+        <summary>Pay</summary>
+        <label class="field inline"><span>Minimum salary (£)</span>
+          <input type="number" id="minSalary" min="0" step="1000" placeholder="e.g. 32000"></label>
+        <div class="opts" data-filter="pay_scales"></div>
+      </details>
+
+      <details>
+        <summary>School</summary>
+        <h3>Type</h3><div class="opts" data-filter="school_type"></div>
+        <h3>Faith</h3><div class="opts" data-filter="faith"></div>
+        <h3>Pupils</h3><div class="opts" data-filter="gender"></div>
+        <label class="check"><input type="checkbox" id="sendOnly"> SEN / SEND roles and special schools only</label>
+        <label class="check"><input type="checkbox" id="noSend"> Hide SEN / SEND roles</label>
+      </details>
+
+      <details>
+        <summary>Dates</summary>
+        <label class="field inline"><span>Posted</span>
+          <select id="postedWithin">
+            <option value="">Any time</option>
+            <option value="1">Last 24 hours</option>
+            <option value="3">Last 3 days</option>
+            <option value="7">Last 7 days</option>
+            <option value="14">Last 14 days</option>
+            <option value="30">Last 30 days</option>
+          </select></label>
+        <label class="field inline"><span>Closing in at least</span>
+          <select id="closesAfter">
+            <option value="">Any</option>
+            <option value="2">2 days</option>
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+          </select></label>
+      </details>
+
+      <details><summary>Source</summary><div class="opts" data-filter="source"></div></details>
+    </aside>
+
+    <section class="results" aria-live="polite">
+      <div class="results-head">
+        <p id="count" class="count">Loading jobs…</p>
+        <div class="tools">
+          <label>Sort
+            <select id="sort">
+              <option value="distance">Nearest</option>
+              <option value="newest">Newest</option>
+              <option value="closing">Closing soonest</option>
+              <option value="salary">Highest salary</option>
+            </select>
+          </label>
+          <button type="button" id="toggleFilters" class="ghost mobile-only">Filters</button>
+          <button type="button" id="copyLink" class="ghost">Copy link</button>
+          <button type="button" id="exportCsv" class="ghost">Download CSV</button>
+        </div>
+      </div>
+      <ol id="list" class="list"></ol>
+      <button type="button" id="more" class="ghost more" hidden>Show more</button>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p id="meta"></p>
+    <p class="small">Distances are straight-line miles from the postcode, not driving distance. Job details are classified automatically
+      from each advert, so always check the original. Contains public sector information licensed under the
+      <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>
+      (Teaching Vacancies, Get Information About Schools). Postcode lookup by <a href="https://postcodes.io">postcodes.io</a>.</p>
+  </footer>
+
+  <template id="cardTpl">
+    <li class="card">
+      <div class="card-top">
+        <div>
+          <h3 class="title"><a target="_blank" rel="noopener"></a></h3>
+          <p class="org"></p>
+        </div>
+        <span class="source"></span>
+      </div>
+      <ul class="chips"></ul>
+      <p class="snippet"></p>
+      <div class="card-foot">
+        <span class="dates"></span>
+        <span class="actions">
+          <a class="route" target="_blank" rel="noopener">Route</a>
+          <a class="view" target="_blank" rel="noopener">View advert →</a>
+        </span>
+      </div>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

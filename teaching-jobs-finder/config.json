@@ -1,0 +1,21 @@
+{
+  "_help": "Edit 'areas' to choose where school websites (and Adzuna/Reed, if you add keys) are searched. Teaching Vacancies always covers all of England.",
+  "areas": [
+    { "name": "Home", "postcode": "M1 1AE", "radius_miles": 15 }
+  ],
+  "sources": {
+    "teaching_vacancies": true,
+    "gias": true,
+    "school_websites": {
+      "enabled": true,
+      "max_schools": 600,
+      "workers": 12,
+      "time_budget_minutes": 150,
+      "exclude_types": ["children's centre", "online provider", "higher education", "welsh establishment"]
+    },
+    "adzuna": true,
+    "reed": true
+  },
+  "gias_url_template": "https://ea-edubase-api-prod.azurewebsites.net/edubase/downloads/public/edubasealldata{date}.csv",
+  "contact_url": ""
+}
